@@ -3,19 +3,21 @@ using System.Collections.Generic;
 
 public class MovimientoVigilante : MonoBehaviour
 {
-    public float velocidad = 5f;
-    public float fuerzaSalto = 7f;
+    [SerializeField] private float velocidad = 5f;
+    [SerializeField] private float fuerzaSalto = 7f;
 
-    public AudioClip sonidoPaso;                  // NUEVO: sonido de la pisada
-    public AudioClip sonidoSalto;                 // NUEVO: sonido del salto
-    public float intervaloPasos = 0.35f;          // NUEVO: segundos entre una pisada y otra
-    public float volumenPasos = 0.5f;             // NUEVO: volumen de las pisadas (de 0 a 1)
+    [SerializeField] private AudioClip sonidoPaso;
+    [SerializeField] private AudioClip sonidoSalto;
+    [SerializeField] private float intervaloPasos = 0.35f;
+    [SerializeField] private float volumenPasos = 0.5f;
 
     private Rigidbody2D rb;
     private Animator animador;
     private SpriteRenderer render;
-    private AudioSource fuenteAudio;              // NUEVO: el "parlante" del vigilante
-    private float temporizadorPasos = 0f;         // NUEVO: cuenta el tiempo entre pisadas
+    private AudioSource fuenteAudio;
+    private float temporizadorPasos = 0f;
+    private float horizontal = 0f;          // lo que el jugador pide con las flechas
+    private bool saltoPendiente = false;    // se oprimió Espacio y falta saltar
     private HashSet<Collider2D> sueloTocado = new HashSet<Collider2D>();
 
     void Start()
@@ -23,13 +25,18 @@ public class MovimientoVigilante : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animador = GetComponent<Animator>();
         render = GetComponent<SpriteRenderer>();
-        fuenteAudio = GetComponent<AudioSource>();   // NUEVO: busca el parlante en este objeto
+        fuenteAudio = GetComponent<AudioSource>();
     }
 
+    // Cada fotograma: leer las teclas, animar y sonar
     void Update()
     {
-        float horizontal = Input.GetAxis("Horizontal");
-        rb.linearVelocity = new Vector2(horizontal * velocidad, rb.linearVelocity.y);
+        horizontal = Input.GetAxis("Horizontal");
+
+        if (Input.GetKeyDown(KeyCode.Space) && sueloTocado.Count > 0)
+        {
+            saltoPendiente = true;
+        }
 
         animador.SetFloat("velocidad", Mathf.Abs(horizontal));
 
@@ -42,7 +49,6 @@ public class MovimientoVigilante : MonoBehaviour
             render.flipX = true;
         }
 
-        // NUEVO: pasos, solo si camina y está tocando el suelo
         if (Mathf.Abs(horizontal) > 0.1f && sueloTocado.Count > 0)
         {
             temporizadorPasos -= Time.deltaTime;
@@ -57,13 +63,20 @@ public class MovimientoVigilante : MonoBehaviour
         }
         else
         {
-            temporizadorPasos = 0f;   // al quedarse quieto o en el aire, la próxima pisada suena de inmediato
+            temporizadorPasos = 0f;
         }
+    }
 
-        if (Input.GetKeyDown(KeyCode.Space) && sueloTocado.Count > 0)
+    // Cada paso de física (50 por segundo): mover y saltar
+    void FixedUpdate()
+    {
+        rb.linearVelocity = new Vector2(horizontal * velocidad, rb.linearVelocity.y);
+
+        if (saltoPendiente)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, fuerzaSalto);
-            if (fuenteAudio != null && sonidoSalto != null)   // NUEVO: suena el salto
+            saltoPendiente = false;
+            if (fuenteAudio != null && sonidoSalto != null)
             {
                 fuenteAudio.PlayOneShot(sonidoSalto);
             }

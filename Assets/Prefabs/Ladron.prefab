@@ -197,8 +197,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f072a7b17d0f7954e9f230462cefdaf5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BarraForzado
-  tiempoLlenado: 8
-  distanciaRevision: 3
+  tiempoLlenado: 6
   barra: {fileID: 7693853153975129903}
 --- !u!58 &2055053337326073641
 CircleCollider2D:
