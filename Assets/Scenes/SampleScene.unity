@@ -677,8 +677,15 @@ MonoBehaviour:
   - {fileID: 1428697149}
   - {fileID: 1594869411}
   - {fileID: 2105988338}
+  luces:
+  - {fileID: 1956652174}
+  - {fileID: 898492393}
+  - {fileID: 1386380136}
+  sonidoLadron: {fileID: 8300000, guid: a561ead3667ee0849bce85c4c51a85dc, type: 3}
   tiempoEntreApariciones: 5
   tamanoReserva: 2
+  intensidadReposo: 0.3
+  intensidadAlerta: 2.5
 --- !u!4 &299810830
 Transform:
   m_ObjectHideFlags: 0
